@@ -12,6 +12,9 @@ class DetectionTrackingPipeline:
 
     def process(self, image, timestamp, frame=None):
         detections = self.zones.detect(self.detector, image)
+        return self.process_detections(detections, timestamp, frame)
+
+    def process_detections(self, detections, timestamp, frame=None):
         tracks = self.tracker.update(detections, frame)
         self.speed.prune(timestamp)
         results = []

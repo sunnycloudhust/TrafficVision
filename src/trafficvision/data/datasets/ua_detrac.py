@@ -50,10 +50,12 @@ class StreamingUADETRACDataset(IterableDataset):
             yield convert_sample(image, row)
 
 
-def build_dataset(config, split):
+def build_dataset(config, split, *, stride=1):
+    if type(stride) is not int or stride < 1:
+        raise ValueError("Frame stride must be a positive integer")
     kind = config.get("source", "local")
     if kind == "local":
-        return UADETRACDataset(LocalDatasetSource(config["manifest"], split))
+        return UADETRACDataset(LocalDatasetSource(config["manifest"], split, stride=stride))
     sources = {"cloud": CloudObjectStorageSource, "huggingface": HuggingFaceStreamingSource}
     if kind not in sources:
         raise ValueError(f"Unknown dataset source: {kind}")
@@ -65,6 +67,7 @@ def build_dataset(config, split):
             cache_dir=config.get("cache_dir"),
             seed=config.get("seed", 42),
             shuffle=split == "train",
+            stride=stride,
         )
     )
 

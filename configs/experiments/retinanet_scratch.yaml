@@ -1,0 +1,3 @@
+extends: [base.yaml, ../models/retinanet.yaml]
+training:
+  output: outputs/retinanet

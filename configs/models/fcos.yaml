@@ -1,0 +1,9 @@
+model:
+  name: fcos
+  init: random
+  params:
+    num_classes: 4
+    channels: 64
+    min_size: 512
+    max_size: 960
+    score_threshold: 0.01

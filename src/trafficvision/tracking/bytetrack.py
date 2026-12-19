@@ -43,7 +43,10 @@ class UltralyticsTracker:
         return self.constructor(args)
 
     def reset(self):
-        self.trackers, self.ids, self.next_id = {}, {}, 1
+        # Each Ultralytics constructor resets the global STrack ID counter.
+        # Construct all four classes before assigning the first ID of this video.
+        self.trackers = {label: self._new_tracker() for label in range(1, 5)}
+        self.ids, self.next_id = {}, 1
 
     def update(self, detections, frame=None):
         from ultralytics.engine.results import Boxes
@@ -54,7 +57,7 @@ class UltralyticsTracker:
         result = []
         for label in sorted(set(labels.tolist()) | set(self.trackers)):
             if label not in self.trackers:
-                self.trackers[label] = self._new_tracker()
+                raise ValueError(f"Unknown vehicle label {label}")
             chosen = labels == label
             packed = np.column_stack([boxes[chosen], scores[chosen], labels[chosen]]).astype(np.float32)
             shape = frame.shape[:2] if frame is not None else (1, 1)

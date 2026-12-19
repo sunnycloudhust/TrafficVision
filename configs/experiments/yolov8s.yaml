@@ -1,0 +1,6 @@
+extends: yolov8_baseline.yaml
+model:
+  name: yolov8s
+  weights: yolov8s.pt
+training:
+  output: outputs/yolov8s

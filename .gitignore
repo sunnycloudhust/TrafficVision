@@ -11,19 +11,22 @@
 !/data/ua_detrac/world_points/**
 
 # Generated application and experiment output
-outputs/
+# Allow tracking trained model outputs, checkpoints, logs, and evaluation reports,
+# while ignoring the temporary exported YOLO image/label dataset duplicate.
+outputs/yolov8/dataset/
+outputs/yolo_datasets/
+outputs/**/*.cache
+outputs/**/*.tmp
 checkpoints/
 runs/
 wandb/
 tensorboard/
 
-# Downloaded media, archives, and model weights
+# Downloaded media and archives (keep model weights *.pt / *.pth tracked via Git LFS)
 *.zip
 *.tar
 *.tar.gz
 *.mp4
-*.pt
-*.pth
 
 # Python bytecode, environments, caches, and build artifacts
 __pycache__/

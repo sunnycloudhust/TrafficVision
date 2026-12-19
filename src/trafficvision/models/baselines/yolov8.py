@@ -6,7 +6,7 @@ import torch
 from tqdm.auto import tqdm
 
 
-class YOLOv8Detector:
+class YOLODetector:
     def __init__(
         self, weights="yolov8n.pt", device="cpu", confidence=0.05, label_space="auto", image_size=640
     ):
@@ -51,6 +51,9 @@ class YOLOv8Detector:
         )
 
 
+YOLOv8Detector = YOLODetector  # Legacy import for existing clients.
+
+
 def export_yolo_dataset(data_config, destination):
     """Materialize the same canonical splits to runtime, including streamed shards."""
     from ...data.datasets.ua_detrac import build_dataset
@@ -61,11 +64,18 @@ def export_yolo_dataset(data_config, destination):
     destination = Path(destination).resolve()
     if destination.exists() and any(destination.iterdir()):
         raise FileExistsError("YOLO export requires an empty destination to avoid mixing old dataset splits")
-    for split in ("train", "val", "test"):
+    splits = data_config.get("yolo_splits", ["train", "val", "test"])
+    if not {"train", "val"} <= set(splits) <= {"train", "val", "test"}:
+        raise ValueError("YOLO requires train and val, with optional test")
+    for split in splits:
         images_dir, labels_dir = destination / "images" / split, destination / "labels" / split
         images_dir.mkdir(parents=True, exist_ok=True)
         labels_dir.mkdir(parents=True, exist_ok=True)
-        dataset = build_dataset(data_config, split)
+        stride = {
+            "train": data_config.get("yolo_stride", 1),
+            "val": data_config.get("validation_stride", 1),
+        }.get(split, 1)
+        dataset = build_dataset(data_config, split, stride=stride)
         try:
             total = len(dataset)
         except (TypeError, NotImplementedError):
@@ -88,9 +98,42 @@ def export_yolo_dataset(data_config, destination):
                 path=str(destination),
                 train="images/train",
                 val="images/val",
-                test="images/test",
+                **({"test": "images/test"} if "test" in splits else {}),
                 names={0: "car", 1: "bus", 2: "van", 3: "others"},
             )
         )
     )
+    return path
+
+
+def shared_yolo_dataset(data_config, root):
+    """Reuse a complete export for every variant with the same manifest and frame selection."""
+    import hashlib
+    import json
+    import tempfile
+    import yaml
+
+    manifest = Path(data_config["manifest"]).resolve()
+    selection = {
+        key: data_config.get(key) for key in ("source", "yolo_stride", "validation_stride", "yolo_splits")
+    }
+    fingerprint = hashlib.sha256(json.dumps(selection, sort_keys=True).encode())
+    with manifest.open("rb") as handle:
+        for block in iter(lambda: handle.read(1024 * 1024), b""):
+            fingerprint.update(block)
+    root = Path(root).resolve()
+    destination = root / fingerprint.hexdigest()[:20]
+    path = destination / "dataset.yaml"
+    if path.exists():
+        if Path(yaml.safe_load(path.read_text())["path"]) != destination:
+            raise ValueError(f"YOLO export moved. Update path in {path} or regenerate it.")
+        return path
+    root.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=root) as work:
+        staging = Path(work) / "dataset"
+        staged = export_yolo_dataset(data_config, staging)
+        metadata = yaml.safe_load(staged.read_text())
+        metadata["path"] = str(destination)
+        staged.write_text(yaml.safe_dump(metadata))
+        staging.rename(destination)
     return path

@@ -1,0 +1,5 @@
+extends: ua_detrac.yaml
+data:
+  source: huggingface
+  manifest: data/ua_detrac/shards.remote.json
+  mode: stream

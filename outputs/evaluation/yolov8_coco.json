@@ -1,0 +1,47 @@
+{
+  "map": 0.2593109607696533,
+  "map_50": 0.36548951268196106,
+  "map_75": 0.30538511276245117,
+  "map_small": 0.08495863527059555,
+  "map_medium": 0.2154802531003952,
+  "map_large": 0.3471777141094208,
+  "mar_1": 0.25762924551963806,
+  "mar_10": 0.41202738881111145,
+  "mar_100": 0.4364323019981384,
+  "mar_small": 0.13991884887218475,
+  "mar_medium": 0.40622228384017944,
+  "mar_large": 0.5030854344367981,
+  "map_per_class": [
+    0.4816322326660156,
+    0.5159728527069092,
+    0.0,
+    0.03963882476091385
+  ],
+  "mar_100_per_class": [
+    0.6131895184516907,
+    0.7158730030059814,
+    0.0,
+    0.4166666567325592
+  ],
+  "classes": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "precision": 0.7668735558063303,
+  "recall": 0.6700118548775191,
+  "frames": 10260,
+  "prediction_fps": 55.40375948452419,
+  "latency_ms": 18.049316676413046,
+  "confidence_threshold": 0.25,
+  "ignore_policy": "bbox center; labeled positives take precedence",
+  "parameter_count": 3157200,
+  "parameter_bytes": 12628800,
+  "gpu_peak_memory_bytes": 27338240,
+  "label_space": "coco",
+  "mapping_note": "COCO car->car, bus->bus, truck->others; no pretrained van category",
+  "model": "yolov8",
+  "checkpoint": "yolov8n.pt",
+  "split": "val"
+}

@@ -4,6 +4,15 @@ from pathlib import Path
 import yaml
 
 
+def resolve_device(device=None):
+    """Choose a device at runtime, respecting explicit CLI or YAML overrides."""
+    if device not in (None, "auto"):
+        return device
+    import torch
+
+    return "cuda" if torch.cuda.is_available() else "cpu"
+
+
 def merge(base, override):
     result = dict(base)
     for key, value in override.items():

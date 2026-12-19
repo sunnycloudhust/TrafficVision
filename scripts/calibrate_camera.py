@@ -9,6 +9,7 @@ from pathlib import Path
 import sys
 
 import cv2
+import numpy as np
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -20,6 +21,7 @@ def main():
     p.add_argument("--image", required=True)
     p.add_argument("--image-points", help="JSON [[u,v], ...]")
     p.add_argument("--world-points", required=True, help="JSON [[X_m,Y_m], ...] in matching order")
+    p.add_argument("--check-points", help="Independent JSON with image_points and world_points in metres")
     p.add_argument("--interactive", action="store_true")
     p.add_argument("--camera-id", required=True)
     p.add_argument("--fps", type=float, default=25)
@@ -75,6 +77,27 @@ def main():
             max_reasonable_kmh=160,
         ),
     )
+    if args.check_points:
+        check = json.loads(Path(args.check_points).read_text())
+        pixels = np.asarray(check["image_points"], dtype=float)
+        metres = np.asarray(check["world_points"], dtype=float)
+        if (
+            pixels.ndim != 2
+            or pixels.shape != metres.shape
+            or pixels.shape[1] != 2
+            or not len(pixels)
+            or not np.isfinite(metres).all()
+        ):
+            raise ValueError("Provide matching, finite check points with shape [N,2]")
+        if any(np.allclose(p, q) for p in pixels for q in points):
+            raise ValueError("Check points must be separate from fitted points")
+        errors = np.linalg.norm(homography.project(pixels) - metres, axis=1)
+        config["calibration"]["holdout"] = dict(
+            count=len(errors),
+            mean_m=float(errors.mean()),
+            max_m=float(errors.max()),
+            rmse_m=float(np.sqrt((errors**2).mean())),
+        )
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(yaml.safe_dump(config, sort_keys=False))

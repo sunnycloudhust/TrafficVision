@@ -1,0 +1,6 @@
+max_age: 30
+n_init: 3
+confidence: 0.25
+max_cosine_distance: 0.2
+max_iou_distance: 0.7
+nn_budget: 100

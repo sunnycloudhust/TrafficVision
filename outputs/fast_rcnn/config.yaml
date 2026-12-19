@@ -1,0 +1,31 @@
+data:
+  source: local
+  manifest: data/ua_detrac/frames.jsonl
+  mode: auto
+  cache_dir: null
+  seed: 42
+seed: 42
+training:
+  output: outputs/fast_rcnn
+  epochs: 10
+  batch_size: 2
+  workers: 0
+  device: cuda
+  lr: 0.001
+  weight_decay: 0.0001
+  lr_step: 4
+  gradient_clip: 10
+  max_steps: 300
+  validation_batches: 50
+model:
+  name: fast_rcnn
+  init: random
+  params:
+    num_classes: 4
+    backbone: conv
+    channels: 64
+    min_size: 512
+    max_size: 960
+    proposals: 300
+    proposal_strategy: selective_search
+    score_threshold: 0.01

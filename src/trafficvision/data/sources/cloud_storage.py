@@ -20,7 +20,8 @@ from ..splits import validate_splits
 
 
 class CloudObjectStorageSource(DatasetSource):
-    def __init__(self, manifest, split, mode="auto", cache_dir=None, seed=42, shuffle=False):
+    def __init__(self, manifest, split, mode="auto", cache_dir=None, seed=42, shuffle=False, stride=1):
+        self.stride = stride
         if mode not in ("auto", "stream", "cache"):
             raise ValueError("mode must be auto, stream or cache")
         self.manifest_path = Path(manifest).resolve()
@@ -78,6 +79,8 @@ class CloudObjectStorageSource(DatasetSource):
                             raise ValueError("Shard contains a sequence outside its declared split")
                         if hashlib.sha256(pair["jpg"]).hexdigest() != row["image_sha256"]:
                             raise ValueError("Image checksum mismatch")
+                        if (row["frame_id"] - 1) % self.stride:
+                            continue
                         with Image.open(BytesIO(pair["jpg"])) as image:
                             yield image.convert("RGB"), row
                 if pending:

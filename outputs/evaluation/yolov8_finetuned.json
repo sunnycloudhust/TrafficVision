@@ -1,0 +1,46 @@
+{
+  "map": 0.5638784170150757,
+  "map_50": 0.7501994967460632,
+  "map_75": 0.6678227186203003,
+  "map_small": 0.4192545711994171,
+  "map_medium": 0.5415568351745605,
+  "map_large": 0.6702681183815002,
+  "mar_1": 0.45295265316963196,
+  "mar_10": 0.6557963490486145,
+  "mar_100": 0.683185338973999,
+  "mar_small": 0.5003623962402344,
+  "mar_medium": 0.6657425761222839,
+  "mar_large": 0.7788565754890442,
+  "map_per_class": [
+    0.6363377571105957,
+    0.7204554677009583,
+    0.5338013768196106,
+    0.364918977022171
+  ],
+  "mar_100_per_class": [
+    0.7011535167694092,
+    0.7617063522338867,
+    0.6109530329704285,
+    0.6589285731315613
+  ],
+  "classes": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "precision": 0.8251316506264754,
+  "recall": 0.906698592673451,
+  "frames": 10260,
+  "prediction_fps": 61.11534267351937,
+  "latency_ms": 16.362503362568717,
+  "confidence_threshold": 0.25,
+  "ignore_policy": "bbox center; labeled positives take precedence",
+  "parameter_count": 3138732,
+  "parameter_bytes": 12554928,
+  "gpu_peak_memory_bytes": 25935360,
+  "label_space": "ua_detrac",
+  "model": "yolov8",
+  "checkpoint": "outputs/yolov8/train/weights/best.pt",
+  "split": "val"
+}

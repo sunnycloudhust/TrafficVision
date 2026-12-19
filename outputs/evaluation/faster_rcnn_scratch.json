@@ -1,0 +1,45 @@
+{
+  "map": 0.41586074233055115,
+  "map_50": 0.6418659687042236,
+  "map_75": 0.4775756001472473,
+  "map_small": 0.23205187916755676,
+  "map_medium": 0.4765015244483948,
+  "map_large": 0.47285977005958557,
+  "mar_1": 0.33616650104522705,
+  "mar_10": 0.545173704624176,
+  "mar_100": 0.5613119602203369,
+  "mar_small": 0.44628453254699707,
+  "mar_medium": 0.5840470194816589,
+  "mar_large": 0.6217280626296997,
+  "map_per_class": [
+    0.5743019580841064,
+    0.4036472737789154,
+    0.521811306476593,
+    0.16368240118026733
+  ],
+  "mar_100_per_class": [
+    0.6386585831642151,
+    0.6150793433189392,
+    0.658771812915802,
+    0.33273810148239136
+  ],
+  "classes": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "precision": 0.8277523742525501,
+  "recall": 0.8286559385893869,
+  "frames": 10260,
+  "prediction_fps": 127.43470351055834,
+  "latency_ms": 7.847156013645428,
+  "confidence_threshold": 0.25,
+  "ignore_policy": "bbox center; labeled positives take precedence",
+  "parameter_count": 1056836,
+  "parameter_bytes": 4227344,
+  "gpu_peak_memory_bytes": 79070720,
+  "model": "faster_rcnn",
+  "checkpoint": "outputs/faster_rcnn/best.pt",
+  "split": "val"
+}

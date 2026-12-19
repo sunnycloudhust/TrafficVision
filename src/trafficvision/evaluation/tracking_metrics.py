@@ -80,7 +80,7 @@ def sequence_data(ground_truth, predictions):
     )
 
 
-def tracking_metrics(gt_manifest, prediction_csv, split="test"):
+def tracking_metrics(gt_manifest, prediction_csv, split="test", speed=None):
     trackeval = trackeval_backend()
     gt, pred = defaultdict(list), defaultdict(lambda: defaultdict(list))
     with open(gt_manifest) as handle:
@@ -100,6 +100,7 @@ def tracking_metrics(gt_manifest, prediction_csv, split="test"):
                     box=[float(row[k]) for k in ("x1", "y1", "x2", "y2")],
                     label=int(row["label"]),
                     track_id=int(row["track_id"]),
+                    speed_kmh=float(row["speed_kmh"]) if row.get("speed_kmh") else None,
                 )
             )
     if not gt:
@@ -111,11 +112,14 @@ def tracking_metrics(gt_manifest, prediction_csv, split="test"):
     ]
     results = {metric.get_name(): {} for metric in metrics}
     for video, rows in tqdm(gt.items(), total=len(gt), desc="TrackEval sequences", unit="sequence"):
+        if speed is not None:
+            speed.update(video, rows, pred[video])
         data = sequence_data(rows, pred[video])
         for metric in metrics:
             results[metric.get_name()][video] = metric.eval_sequence(data)
     combined = {metric.get_name(): metric.combine_sequences(results[metric.get_name()]) for metric in metrics}
     return dict(
+        **(speed.compute() if speed is not None else {}),
         HOTA=float(np.mean(combined["HOTA"]["HOTA"])),
         IDF1=float(combined["Identity"]["IDF1"]),
         MOTA=float(combined["CLEAR"]["MOTA"]),
@@ -123,5 +127,5 @@ def tracking_metrics(gt_manifest, prediction_csv, split="test"):
         fragments=int(combined["CLEAR"]["Frag"]),
         sequences=len(gt),
         split=split,
-        protocol="TrackEval; class-aware IoU; bbox-center ignore; fractions [0,1]; not PR-MOTA",
+        protocol="TrackEval; class-aware IoU; bbox-center ignore; fractional scores, MOTA may be negative; not PR-MOTA",
     )
