@@ -1,11 +1,32 @@
-extends: [base.yaml, ../models/yolov8.yaml]
+seed: 42
+
 data:
+  source: local
+  manifest: data/ua_detrac/frames.jsonl
+  mode: auto
+  cache_dir: null
+  seed: 42
+  validation_stride: 10
   yolo_stride: 5
-  yolo_splits: [train, val]
+  yolo_splits:
+  - train
+  - val
+
 model:
+  name: yolov8
+  init: pretrained
+  weights: yolov8n.pt
   label_space: ua_detrac
+  image_size: 640
+
 training:
   output: outputs/yolov8
   epochs: 20
   batch_size: 16
+  workers: 0
+  device: auto
   lr: 0.001
+  weight_decay: 0.0001
+  lr_step: 7
+  gradient_clip: 10
+  max_steps: 1000

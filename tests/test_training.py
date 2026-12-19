@@ -36,8 +36,12 @@ def test_train_save_resume_evaluate(prepared, tmp_path, model_name):
     assert "map_50" in records[-1]["metrics"]
 
 
-def test_config_inheritance():
-    config = load_config("configs/experiments/faster_rcnn_scratch.yaml")
-    base = load_config("configs/experiments/base.yaml")
-    assert config["model"]["name"] == "faster_rcnn"
-    assert config["training"]["lr"] == base["training"]["lr"]
+def test_experiment_configs_are_standalone():
+    from pathlib import Path
+    import yaml
+
+    for path in Path("configs/experiments").glob("*.yaml"):
+        config = yaml.safe_load(path.read_text())
+        assert "extends" not in config, path
+        assert config == load_config(path)
+        assert {"data", "seed", "model", "training"} <= config.keys()

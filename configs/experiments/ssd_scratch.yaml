@@ -1,3 +1,0 @@
-extends: [base.yaml, ../models/ssd.yaml]
-training:
-  output: outputs/ssd

@@ -1,3 +1,0 @@
-extends: [base.yaml, ../models/fcos.yaml]
-training:
-  output: outputs/fcos

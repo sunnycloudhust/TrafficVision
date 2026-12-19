@@ -28,16 +28,14 @@ class ConvBackbone(nn.Module):
 
 
 def build_backbone(name="conv", init="random", channels=64):
-    if init not in ("random", "imagenet"):
-        raise ValueError("Custom detector init must be random or imagenet")
+    if init != "random":
+        raise ValueError("Custom detector backbones require random initialization")
     if name == "conv":
-        if init != "random":
-            raise ValueError("The custom ConvBackbone has no ImageNet weights; choose resnet18")
         return ConvBackbone(channels)
     if name == "resnet18":
-        from torchvision.models import resnet18, ResNet18_Weights
+        from torchvision.models import resnet18
 
-        model = resnet18(weights=ResNet18_Weights.DEFAULT if init == "imagenet" else None)
+        model = resnet18(weights=None)
         backbone = nn.Sequential(*list(model.children())[:-2])
         backbone.out_channels = 512
         return backbone

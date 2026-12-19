@@ -21,15 +21,15 @@ Kích hoạt môi trường Python của project rồi chạy từ thư mục g�
 ```bash
 ./scripts/train.sh --dry-run                  # xem số epoch đã hoàn thành của từng model
 ./scripts/train.sh                            # chạy toàn bộ run theo thứ tự đăng ký
-./scripts/train.sh fcos_scratch rtdetr_scratch # chỉ chạy hai model theo thứ tự này
+./scripts/train.sh fcos rtdetr # chỉ chạy hai model theo thứ tự này
 ./scripts/train.sh yolo                       # chạy sáu biến thể YOLO
 ```
 
-Script đọc `training.epochs` từ YAML sau khi áp dụng kế thừa. Terminal hiện `[SKIP]` khi đủ epoch và có `best.pt`, `[RESUME]` khi có checkpoint tiếp tục được, và `[START]` khi bắt đầu run mới. Với YOLO cũ có `last.pt` đã loại optimizer, script đọc epoch từ `results.csv` cùng run để nhận biết lượt đã hoàn thành. Nếu train lỗi, script báo tên model rồi dừng. Chạy lại cùng lệnh để tiếp tục.
+Script đọc `training.epochs` trực tiếp từ YAML của từng experiment. Terminal hiện `[SKIP]` khi đủ epoch và có `best.pt`, `[RESUME]` khi có checkpoint tiếp tục được, và `[START]` khi bắt đầu run mới. Với YOLO cũ có `last.pt` đã loại optimizer, script đọc epoch từ `results.csv` cùng run để nhận biết lượt đã hoàn thành. Nếu train lỗi, script báo tên model rồi dừng. Chạy lại cùng lệnh để tiếp tục.
 
 ### Sáu biến thể YOLO
 
-Nhóm `yolo` gồm YOLOv5nu, YOLOv8n, YOLOv8s, YOLOv9t, YOLOv10n và YOLO11n. Có thể thay `yolo` bằng một hoặc nhiều tên `yolov5nu yolov8n yolov8s yolov9t yolov10n yolo11n`. Hai bản v8 cho phép so sánh kích cỡ n và s trong cùng họ. Mỗi cấu hình kế thừa `yolov8_baseline.yaml` với ảnh 640, batch 16, train stride 5 và validation stride 10. Mỗi model có thư mục `outputs/<tên>/train/weights/` riêng. Dữ liệu export dùng chung ở `outputs/yolo_datasets/` theo nội dung manifest và cấu hình lấy mẫu.
+Nhóm `yolo` gồm YOLOv5nu, YOLOv8n, YOLOv8s, YOLOv9t, YOLOv10n và YOLO11n. Có thể thay `yolo` bằng một hoặc nhiều tên `yolov5nu yolov8n yolov8s yolov9t yolov10n yolo11n`. Hai bản v8 cho phép so sánh kích cỡ n và s trong cùng họ. Mỗi cấu hình khai báo trực tiếp kích thước ảnh 640, batch 16, train stride 5 và validation stride 10. Mỗi model có thư mục `outputs/<tên>/train/weights/` riêng. Dữ liệu export dùng chung ở `outputs/yolo_datasets/` theo nội dung manifest và cấu hình lấy mẫu.
 
 ```bash
 # 1. Train hoặc tiếp tục cả sáu đến tổng cộng 20 epoch cho mỗi model.
@@ -53,11 +53,11 @@ python scripts/train.py --models yolov8n --epochs 20
 python scripts/evaluate_all_detectors.py --models yolov8_finetuned yolov8n --split val
 
 # Tiếp tục Faster R-CNN từ last.pt đến tổng cộng 30 epoch.
-python scripts/run_trafficvision.py train --config configs/experiments/faster_rcnn_scratch.yaml \
+python scripts/run_trafficvision.py train --config configs/experiments/faster_rcnn.yaml \
   --resume --epochs 30
 
 # Train các detector khác rồi đánh giá ở bước riêng.
-python scripts/train.py --models retinanet_scratch fcos_scratch ssd_scratch --epochs 20
+python scripts/train.py --models retinanet fcos ssd --epochs 20
 python scripts/evaluate_all_detectors.py --split val --frames-per-video 100
 python scripts/evaluate_all_detectors.py --split test --tracker bytetrack
 ```
@@ -147,33 +147,33 @@ data:
 
 ## 3. Phase 2 — Train và evaluate detector
 
-Sửa `data.manifest`, batch size và đường dẫn output trong YAML. Giữ `training.device: auto` để tự chọn thiết bị. Tất cả đường dẫn dữ liệu/output tính từ thư mục repo; `extends` tính tương đối với file YAML đang chứa nó.
+Sửa `data.manifest`, batch size và đường dẫn output trong YAML. Giữ `training.device: auto` để tự chọn thiết bị. Đường dẫn dữ liệu và output tính từ thư mục repo. Mỗi experiment có YAML độc lập.
 
 ```bash
 python scripts/run_trafficvision.py train --model faster_rcnn --init random \
-  --config configs/experiments/faster_rcnn_scratch.yaml
+  --config configs/experiments/faster_rcnn.yaml
 
 python scripts/run_trafficvision.py train --model fast_rcnn --init random \
-  --config configs/experiments/fast_rcnn_scratch.yaml
+  --config configs/experiments/fast_rcnn.yaml
 
 python scripts/run_trafficvision.py train --model rcnn --init random \
-  --config configs/experiments/rcnn_scratch.yaml
+  --config configs/experiments/rcnn.yaml
 
 python scripts/run_trafficvision.py train --model rtdetr --init random \
-  --config configs/experiments/rtdetr_scratch.yaml
+  --config configs/experiments/rtdetr.yaml
 
 python scripts/run_trafficvision.py train --model yolov8n --init pretrained \
   --config configs/experiments/yolov8n.yaml
 ```
 
-Custom detectors tự lắp kiến trúc; mặc định CNN nhỏ train từ random để dễ debug. Faster/Fast/R-CNN hỗ trợ `params.backbone: resnet18`, `--init imagenet` cho transfer learning; không gọi đó là scratch. RT-DETR là **biến thể học tập rút gọn**, xem kiến trúc trước khi trình bày kết quả. R-CNN/Fast R-CNN mặc định dùng Selective Search; `proposal_strategy: grid` chỉ dành cho kiểm thử tự động nhẹ.
+Custom detectors tự lắp kiến trúc; mặc định CNN nhỏ train từ random để dễ debug. Faster/Fast/R-CNN có thể dùng `params.backbone: resnet18` với trọng số khởi tạo ngẫu nhiên. RT-DETR là **biến thể học tập rút gọn**, xem kiến trúc trước khi trình bày kết quả. R-CNN/Fast R-CNN mặc định dùng Selective Search; `proposal_strategy: grid` chỉ dành cho kiểm thử tự động nhẹ.
 
 Khi mỗi model train xong, chương trình xuất `loss.png`, `validation_metrics.png` (mAP50–95, mAP50, precision, recall) và `training_history.csv`. Model PyTorch lưu trong `outputs/<model>/`; YOLO lưu trong `outputs/<model>/train/`. Khi resume, các file này được cập nhật từ toàn bộ lịch sử epoch của run. Loss YOLO là tổng các thành phần loss trong log Ultralytics.
 
 Custom runs lưu `config.yaml`, `metrics.jsonl`, `last.pt`, `best.pt` (chọn theo validation COCO mAP). Checkpoint gồm model params, state, optimizer, scheduler, epoch, seed/config và RNG; resume tại ranh giới epoch:
 
 ```bash
-python scripts/run_trafficvision.py train --config configs/experiments/faster_rcnn_scratch.yaml \
+python scripts/run_trafficvision.py train --config configs/experiments/faster_rcnn.yaml \
   --resume outputs/faster_rcnn/last.pt
 
 python scripts/run_trafficvision.py evaluate --model faster_rcnn \
@@ -193,9 +193,9 @@ Chọn `--tracker sort`, `bytetrack`, `botsort`, `ocsort` hoặc `deepsort` tron
 - **DeepSORT** dùng deep-sort-realtime 1.3.2 với MobileNetV2 pretrained ImageNet để trích đặc trưng ảnh xe. Encoder này chưa được huấn luyện riêng cho nhận dạng lại xe. Dùng chung encoder giữa các lớp nhưng ghép ID riêng theo lớp. Chỉ xuất track đã xác nhận và có detection hiện tại.
 
 ```bash
-python scripts/evaluate_all_detectors.py --models faster_rcnn_scratch --tracker ocsort --split val
-python scripts/evaluate_all_detectors.py --models faster_rcnn_scratch --tracker deepsort --split val
-python scripts/compare_runs.py outputs/evaluation/val/ocsort/full/proxy/faster_rcnn_scratch.metrics.json outputs/evaluation/val/deepsort/full/proxy/faster_rcnn_scratch.metrics.json --output outputs/evaluation/tracker_comparison.csv
+python scripts/evaluate_all_detectors.py --models faster_rcnn --tracker ocsort --split val
+python scripts/evaluate_all_detectors.py --models faster_rcnn --tracker deepsort --split val
+python scripts/compare_runs.py outputs/evaluation/val/ocsort/full/proxy/faster_rcnn.metrics.json outputs/evaluation/val/deepsort/full/proxy/faster_rcnn.metrics.json --output outputs/evaluation/tracker_comparison.csv
 ```
 
 `prediction_fps` chỉ đo detector. Dùng HOTA, IDF1, MOTA và số lần đổi ID để so sánh tracking.
@@ -266,8 +266,8 @@ MP4 có bbox/class/ID/speed/zones; CSV và JSON lưu `video_id, frame_id, timest
 Tổng hợp số đo đã có:
 
 ```bash
-python scripts/compare_runs.py outputs/evaluation/val/bytetrack/full/proxy/faster_rcnn_scratch.metrics.json \
-  outputs/evaluation/val/bytetrack/full/proxy/fcos_scratch.metrics.json --output outputs/comparison.csv
+python scripts/compare_runs.py outputs/evaluation/val/bytetrack/full/proxy/faster_rcnn.metrics.json \
+  outputs/evaluation/val/bytetrack/full/proxy/fcos.metrics.json --output outputs/comparison.csv
 ```
 
 ## Tổ chức code và phân công

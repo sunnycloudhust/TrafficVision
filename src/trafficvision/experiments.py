@@ -3,11 +3,10 @@
 YOLO_VARIANTS = ("yolov5nu", "yolov8n", "yolov8s", "yolov9t", "yolov10n", "yolo11n")
 YOLO_MODELS = ("yolov8", *YOLO_VARIANTS)  # yolov8 is the original v8n run.
 TRAIN_RUNS = {
-    f"{name}_scratch": f"{name}_scratch"
+    name: name
     for name in ("faster_rcnn", "rtdetr", "retinanet", "fcos", "ssd", "fast_rcnn", "rcnn")
 }
 TRAIN_RUNS.update(
-    faster_rcnn_imagenet="faster_rcnn_imagenet",
     yolov8_finetuned="yolov8_baseline",
     **{name: name for name in YOLO_VARIANTS},
 )

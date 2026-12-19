@@ -24,7 +24,7 @@ def main(argv=None):
         "--model",
         choices=["faster_rcnn", *YOLO_MODELS, "fast_rcnn", "rcnn", "rtdetr", "retinanet", "fcos", "ssd"],
     )
-    train.add_argument("--init", choices=["random", "imagenet", "pretrained"])
+    train.add_argument("--init", choices=["random", "pretrained"])
     train.add_argument(
         "--resume", nargs="?", const="auto", help="Resume latest epoch or provide a checkpoint"
     )

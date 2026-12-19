@@ -1,5 +1,5 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="6. [Local] Train RT-DETR (Scratch)" type="PythonConfigurationType" factoryName="Python">
+  <configuration default="false" name="4. [Local] Train R-CNN" type="PythonConfigurationType" factoryName="Python">
     <module name="TrafficVision" />
     <option name="INTERPRETER_OPTIONS" value="" />
     <option name="PARENT_ENVS" value="true" />
@@ -9,7 +9,7 @@
     <option name="ADD_CONTENT_ROOTS" value="true" />
     <option name="ADD_SOURCE_ROOTS" value="true" />
     <option name="SCRIPT_NAME" value="$PROJECT_DIR$/scripts/run_trafficvision.py" />
-    <option name="PARAMETERS" value="train --config configs/experiments/rtdetr_scratch.yaml" />
+    <option name="PARAMETERS" value="train --config configs/experiments/rcnn.yaml" />
     <option name="SHOW_COMMAND_LINE" value="false" />
     <option name="EMULATE_TERMINAL" value="true" />
     <option name="MODULE_MODE" value="false" />
